@@ -1,0 +1,10 @@
+wfdb==4.1.2
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+joblib
+tensorflow==2.10.0   # optional if you want the autoencoder / LSTM
+xgboost              # optional, used if available
+tqdm

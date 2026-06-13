@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Health Trend Analysis</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            min-height: 100vh;
+        }
+        .container { 
+            max-width: 1200px; 
+            width: 95%; 
+            background: white; 
+            padding: 40px; 
+            border-radius: 24px; 
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); 
+        }
+        .trend-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+        .trend-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+        }
+        .improvement { border-left: 5px solid #10b981; }
+        .deterioration { border-left: 5px solid #ef4444; }
+        .stable { border-left: 5px solid #3b82f6; }
+        .chart-container { position: relative; height: 300px; }
+    </style>
+</head>
+<body class="flex flex-col items-center min-h-screen p-6">
+
+    <nav class="w-full max-w-4xl bg-white p-5 mb-6 rounded-2xl shadow-xl flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-gray-800">
+            <i class="fas fa-heartbeat mr-2 text-blue-600"></i>Health Monitor
+        </h1>
+        <div class="flex space-x-6">
+            <a href="dashboard.html" class="text-gray-600 hover:text-blue-600 transition font-medium">Dashboard</a>
+            <a href="pastdata.html" class="text-gray-600 hover:text-blue-600 transition font-medium">History</a>
+            <a href="analysis.html" class="text-blue-600 font-bold border-b-2 border-blue-600 pb-1">Analysis</a>
+            <a href="profile.html" class="text-gray-600 hover:text-blue-600 transition font-medium">Profile</a>
+            <a href="#" onclick="logout()" class="text-red-500 hover:text-red-700 font-semibold transition">Logout</a>
+        </div>
+    </nav>    
+<div class="container">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold mb-2 text-gray-800">
+                <i class="fas fa-chart-line mr-3 text-blue-600"></i> Health Trend Analysis
+            </h2>
+            <p class="text-gray-600">Analyze your health progress over time</p>
+            <p id="user-info" class="text-sm text-gray-500 mt-2">
+                <i class="fas fa-user mr-1"></i> Analysis for: <span id="current-username" class="font-semibold text-blue-600"></span>
+            </p>
+        </div>
+
+        <!-- Overall Health Score -->
+        <div id="health-score-card" class="mb-8 p-6 rounded-2xl shadow-xl">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-2">Overall Health Score</h3>
+                    <p id="score-description" class="text-gray-600">Based on all available readings</p>
+                </div>
+                <div class="text-right">
+                    <div id="health-score" class="text-5xl font-bold mb-2">--</div>
+                    <div id="health-trend" class="text-lg font-semibold">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI-Powered Predictive Analysis Section -->
+        <div class="mb-8 bg-gradient-to-r from-purple-50 to-blue-50 p-6 rounded-2xl border-2 border-purple-200">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-2xl font-bold text-purple-800 mb-2 flex items-center">
+                        <i class="fas fa-brain mr-3 text-purple-600"></i>AI-Powered Predictive Analysis
+                    </h3>
+                    <p class="text-purple-600">Advanced ML analysis with sensor anomaly detection and future risk prediction</p>
+                </div>
+                <button id="ml-analysis-btn" onclick="performMLAnalysis()" 
+                        class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-lg hover:shadow-xl">
+                    <i class="fas fa-robot mr-2"></i>Run AI Analysis
+                </button>
+            </div>
+            
+            <div id="ml-analysis-results" class="mt-6">
+                <div class="text-center p-8 text-purple-500">
+                    <i class="fas fa-robot text-4xl mb-4"></i>
+                    <p>Click "Run AI Analysis" to perform comprehensive ML analysis including:</p>
+                    <ul class="mt-4 text-sm space-y-1">
+                        <li>• Sensor anomaly detection</li>
+                        <li>• Personal baseline comparison</li>
+                        <li>• Respiratory disease prediction</li>
+                        <li>• Future health risk assessment</li>
+                        <li>• Predictive vital signs forecasting</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trend Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div id="hr-trend" class="trend-card">
+                <div class="flex items-center justify-between mb-3">
+                    <i class="fas fa-heartbeat text-2xl text-red-500"></i>
+                    <span id="hr-change" class="text-sm font-bold">--</span>
+                </div>
+                <h4 class="font-semibold text-gray-700">Heart Rate</h4>
+                <div class="flex justify-between items-end mt-2">
+                    <div>
+                        <div id="hr-current" class="text-xl font-bold">--</div>
+                        <div class="text-xs text-gray-500">Current</div>
+                    </div>
+                    <div class="text-right">
+                        <div id="hr-previous" class="text-sm text-gray-600">--</div>
+                        <div class="text-xs text-gray-500">Previous</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="spo2-trend" class="trend-card">
+                <div class="flex items-center justify-between mb-3">
+                    <i class="fas fa-lungs text-2xl text-green-500"></i>
+                    <span id="spo2-change" class="text-sm font-bold">--</span>
+                </div>
+                <h4 class="font-semibold text-gray-700">SpO₂</h4>
+                <div class="flex justify-between items-end mt-2">
+                    <div>
+                        <div id="spo2-current" class="text-xl font-bold">--</div>
+                        <div class="text-xs text-gray-500">Current</div>
+                    </div>
+                    <div class="text-right">
+                        <div id="spo2-previous" class="text-sm text-gray-600">--</div>
+                        <div class="text-xs text-gray-500">Previous</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="bg-trend" class="trend-card">
+                <div class="flex items-center justify-between mb-3">
+                    <i class="fas fa-tint text-2xl text-red-600"></i>
+                    <span id="bg-change" class="text-sm font-bold">--</span>
+                </div>
+                <h4 class="font-semibold text-gray-700">Blood Glucose</h4>
+                <div class="flex justify-between items-end mt-2">
+                    <div>
+                        <div id="bg-current" class="text-xl font-bold">--</div>
+                        <div class="text-xs text-gray-500">Current</div>
+                    </div>
+                    <div class="text-right">
+                        <div id="bg-previous" class="text-sm text-gray-600">--</div>
+                        <div class="text-xs text-gray-500">Previous</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="rr-trend" class="trend-card">
+                <div class="flex items-center justify-between mb-3">
+                    <i class="fas fa-wind text-2xl text-indigo-500"></i>
+                    <span id="rr-change" class="text-sm font-bold">--</span>
+                </div>
+                <h4 class="font-semibold text-gray-700">Respiration Rate</h4>
+                <div class="flex justify-between items-end mt-2">
+                    <div>
+                        <div id="rr-current" class="text-xl font-bold">--</div>
+                        <div class="text-xs text-gray-500">Current</div>
+                    </div>
+                    <div class="text-right">
+                        <div id="rr-previous" class="text-sm text-gray-600">--</div>
+                        <div class="text-xs text-gray-500">Previous</div>
+                    </div>
+                </div>
+            </div>
+        </div>        <
+!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Trend Chart -->
+            <div class="bg-white p-6 rounded-2xl shadow-xl">
+                <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <i class="fas fa-chart-line mr-2 text-blue-600"></i> 7-Day Trend
+                </h3>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Comparison Chart -->
+            <div class="bg-white p-6 rounded-2xl shadow-xl">
+                <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <i class="fas fa-balance-scale mr-2 text-green-600"></i> Current vs Average
+                </h3>
+                <div class="chart-container">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Analysis -->
+        <div class="bg-white p-6 rounded-2xl shadow-xl">
+            <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                <i class="fas fa-microscope mr-2 text-purple-600"></i> Detailed Analysis
+            </h3>
+            <div id="detailed-analysis" class="space-y-4">
+                <div class="text-center p-8 text-gray-500">
+                    <i class="fas fa-spinner fa-spin text-3xl mb-4"></i>
+                    <p>Loading analysis...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="mt-8 bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-2xl border border-blue-200">
+            <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                <i class="fas fa-lightbulb mr-2 text-yellow-500"></i> Health Recommendations
+            </h3>
+            <div id="recommendations" class="space-y-3">
+                <p class="text-gray-600">Recommendations will appear after analysis...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const BACKEND_URL = 'http://localhost:3000';
+        let trendChart = null;
+        let comparisonChart = null;
+
+        function getUser() {
+            try { 
+                return JSON.parse(localStorage.getItem("hm_user"));
+            } catch (e) { return null; }
+        }
+
+        function logout() {
+            localStorage.removeItem("hm_user");
+            localStorage.removeItem("hm_user_location"); 
+            localStorage.removeItem("hm_current_readings"); 
+            localStorage.removeItem("hm_current_analysis"); 
+            localStorage.removeItem("hm_current_user");
+            localStorage.removeItem("hm_all_user_readings");
+            window.location.href = "index.html";
+        }
+
+        async function fetchUserHistory() {
+            const user = getUser();
+            if (!user) return { success: false, history: [] };
+            
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/history/${user.userName}`);
+                if (!response.ok) throw new Error('Network response was not ok');
+                return await response.json();
+            } catch (error) {
+                console.error("Fetch History Error:", error);
+                return { success: false, history: [] };
+            }
+        }   
+     function calculateTrend(current, previous) {
+            if (!previous || previous === 0) return { change: 0, percentage: 0, direction: 'stable' };
+            
+            const change = current - previous;
+            const percentage = ((change / previous) * 100).toFixed(1);
+            const direction = change > 0 ? 'up' : change < 0 ? 'down' : 'stable';
+            
+            return { change, percentage, direction };
+        }
+
+        function getTrendClass(vital, direction, change) {
+            // For heart rate, blood glucose, respiration rate: lower is generally better (within normal range)
+            // For SpO2: higher is better
+            
+            if (vital === 'spo2') {
+                return direction === 'up' ? 'improvement' : direction === 'down' ? 'deterioration' : 'stable';
+            } else {
+                // For HR, BG, RR: depends on whether moving towards or away from normal range
+                // Simplified: small changes are stable, large changes need evaluation
+                if (Math.abs(change) < 5) return 'stable';
+                return direction === 'down' ? 'improvement' : 'deterioration';
+            }
+        }
+
+        function calculateHealthScore(readings) {
+            if (readings.length === 0) return 0;
+            
+            let totalScore = 0;
+            let count = 0;
+            
+            readings.forEach(reading => {
+                let score = 100; // Start with perfect score
+                
+                // Heart Rate scoring (60-100 is ideal)
+                const hr = reading.heart_rate || 0;
+                if (hr < 40 || hr > 120) score -= 30;
+                else if (hr < 60 || hr > 100) score -= 15;
+                
+                // SpO2 scoring (95-100 is ideal)
+                const spo2 = reading.spo2 || 0;
+                if (spo2 < 90) score -= 40;
+                else if (spo2 < 95) score -= 20;
+                
+                // Blood Glucose scoring (70-140 is ideal)
+                const bg = reading.blood_glucose || 0;
+                if (bg < 40 || bg > 300) score -= 35;
+                else if (bg < 70 || bg > 180) score -= 20;
+                else if (bg > 140) score -= 10;
+                
+                // Respiration Rate scoring (12-20 is ideal)
+                const rr = reading.respiration_rate || 0;
+                if (rr < 8 || rr > 25) score -= 25;
+                else if (rr < 12 || rr > 20) score -= 10;
+                
+                totalScore += Math.max(0, score);
+                count++;
+            });
+            
+            return count > 0 ? Math.round(totalScore / count) : 0;
+        }
+
+        function calculateOverallHealthTrend(readings) {
+            if (readings.length < 2) return 'stable';
+            
+            // Compare first half vs second half of readings to determine trend
+            const midpoint = Math.floor(readings.length / 2);
+            const recentHalf = readings.slice(0, midpoint); // Most recent (remember they're ordered desc)
+            const olderHalf = readings.slice(midpoint);
+            
+            const recentScore = calculateHealthScore(recentHalf);
+            const olderScore = calculateHealthScore(olderHalf);
+            
+            const scoreDiff = recentScore - olderScore;
+            
+            console.log(`Health Trend Analysis: Recent=${recentScore}, Older=${olderScore}, Diff=${scoreDiff}`);
+            
+            if (scoreDiff > 5) return 'improvement';
+            if (scoreDiff < -5) return 'deterioration';
+            return 'stable';
+        }
+
+        function getHealthScoreColor(score) {
+            if (score >= 90) return { bg: 'bg-green-100', text: 'text-green-800', border: 'border-green-300' };
+            if (score >= 75) return { bg: 'bg-yellow-100', text: 'text-yellow-800', border: 'border-yellow-300' };
+            if (score >= 60) return { bg: 'bg-orange-100', text: 'text-orange-800', border: 'border-orange-300' };
+            return { bg: 'bg-red-100', text: 'text-red-800', border: 'border-red-300' };
+        }
+
+        function getHealthScoreText(score) {
+            if (score >= 90) return 'Excellent';
+            if (score >= 75) return 'Good';
+            if (score >= 60) return 'Fair';
+            return 'Needs Attention';
+        }
+
+        function createTrendChart(readings) {
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            
+            if (trendChart) {
+                trendChart.destroy();
+            }
+            
+            // Use all readings but limit to 10 for better visualization
+            const chartData = readings.slice(0, Math.min(10, readings.length)).reverse(); // Reverse to show chronological order
+            const labels = chartData.map((r, index) => {
+                const date = new Date(r.timestamp);
+                return `${date.getMonth() + 1}/${date.getDate()}`;
+            });
+            
+            trendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Heart Rate',
+                            data: chartData.map(r => r.heart_rate || 0),
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            tension: 0.4,
+                            fill: false
+                        },
+                        {
+                            label: 'SpO₂',
+                            data: chartData.map(r => r.spo2 || 0),
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4,
+                            fill: false
+                        },
+                        {
+                            label: 'Blood Glucose',
+                            data: chartData.map(r => r.blood_glucose || 0),
+                            borderColor: '#dc2626',
+                            backgroundColor: 'rgba(220, 38, 38, 0.1)',
+                            tension: 0.4,
+                            fill: false
+                        },
+                        {
+                            label: 'Respiration Rate',
+                            data: chartData.map(r => r.respiration_rate || 0),
+                            borderColor: '#6366f1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                            tension: 0.4,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        title: {
+                            display: true,
+                            text: `Health Trends (Last ${chartData.length} readings)`
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: 'Values'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Date'
+                            }
+                        }
+                    }
+                }
+            });
+        } 
+       function createComparisonChart(current, average) {
+            const ctx = document.getElementById('comparisonChart').getContext('2d');
+            
+            if (comparisonChart) {
+                comparisonChart.destroy();
+            }
+            
+            comparisonChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Heart Rate', 'SpO₂', 'Blood Glucose', 'Respiration Rate'],
+                    datasets: [
+                        {
+                            label: 'Current',
+                            data: [
+                                current.heart_rate || 0,
+                                current.spo2 || 0,
+                                current.blood_glucose || 0,
+                                current.respiration_rate || 0
+                            ],
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                            pointBackgroundColor: '#3b82f6'
+                        },
+                        {
+                            label: 'Your Average',
+                            data: [
+                                average.heart_rate || 0,
+                                average.spo2 || 0,
+                                average.blood_glucose || 0,
+                                average.respiration_rate || 0
+                            ],
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                            pointBackgroundColor: '#10b981'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    },
+                    scales: {
+                        r: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function generateRecommendations(analysis) {
+            const recommendations = [];
+            
+            if (analysis.heartRate.trend === 'deterioration') {
+                recommendations.push({
+                    icon: 'fa-heartbeat',
+                    color: 'text-red-500',
+                    title: 'Heart Rate Concern',
+                    text: 'Your heart rate has increased. Consider reducing stress, getting adequate sleep, and consulting a cardiologist if the trend continues.'
+                });
+            }
+            
+            if (analysis.spo2.trend === 'deterioration') {
+                recommendations.push({
+                    icon: 'fa-lungs',
+                    color: 'text-blue-500',
+                    title: 'Oxygen Levels',
+                    text: 'Your oxygen saturation has decreased. Ensure good ventilation, practice deep breathing exercises, and consult a pulmonologist.'
+                });
+            }
+            
+            if (analysis.bloodGlucose.trend === 'deterioration') {
+                recommendations.push({
+                    icon: 'fa-tint',
+                    color: 'text-orange-500',
+                    title: 'Blood Sugar Management',
+                    text: 'Your blood glucose levels are concerning. Monitor your diet, exercise regularly, and consult an endocrinologist.'
+                });
+            }
+            
+            if (analysis.respirationRate.trend === 'deterioration') {
+                recommendations.push({
+                    icon: 'fa-wind',
+                    color: 'text-purple-500',
+                    title: 'Breathing Pattern',
+                    text: 'Your respiration rate has changed. Practice breathing exercises and consider consulting a healthcare provider.'
+                });
+            }
+            
+            // Add positive recommendations
+            if (analysis.overallTrend === 'improvement') {
+                recommendations.push({
+                    icon: 'fa-thumbs-up',
+                    color: 'text-green-500',
+                    title: 'Great Progress!',
+                    text: 'Your overall health metrics are improving. Keep up the good work with your current lifestyle and health habits.'
+                });
+            }
+            
+            // General recommendations
+            recommendations.push({
+                icon: 'fa-apple-alt',
+                color: 'text-green-600',
+                title: 'General Health',
+                text: 'Maintain a balanced diet, regular exercise, adequate sleep (7-8 hours), and stay hydrated for optimal health.'
+            });
+            
+            return recommendations;
+        }
+
+        async function performMLAnalysis() {
+            const user = getUser();
+            if (!user) {
+                showMessage("Authentication Required", "Please log in to use ML analysis.", "danger");
+                window.location.href = "index.html";
+                return;
+            }
+
+            const mlBtn = document.getElementById('ml-analysis-btn');
+            const resultsDiv = document.getElementById('ml-analysis-results');
+            
+            // Disable button and show loading
+            mlBtn.disabled = true;
+            mlBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Analyzing...';
+            
+            resultsDiv.innerHTML = `
+                <div class="text-center p-8">
+                    <i class="fas fa-spinner fa-spin text-4xl text-purple-600 mb-4"></i>
+                    <p class="text-purple-700 font-semibold">Running comprehensive AI analysis...</p>
+                    <p class="text-sm text-purple-600 mt-2">This may take a few moments</p>
+                </div>
+            `;
+
+            try {
+                // Get user's latest reading
+                const historyResult = await fetchUserHistory();
+                
+                if (!historyResult.success || historyResult.history.length === 0) {
+                    resultsDiv.innerHTML = `
+                        <div class="p-6 bg-yellow-50 border border-yellow-200 rounded-lg">
+                            <p class="text-yellow-800">No health data available for ML analysis. Please take some readings on the dashboard first.</p>
+                        </div>
+                    `;
+                    mlBtn.disabled = false;
+                    mlBtn.innerHTML = '<i class="fas fa-robot mr-2"></i>Run AI Analysis';
+                    return;
+                }
+
+                const latestReading = historyResult.history[0];
+                
+                // Perform predictive ML analysis
+                const mlResponse = await fetch(`${BACKEND_URL}/api/ml-analysis-predictive`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        readings: {
+                            heart_rate: latestReading.heart_rate,
+                            spo2: latestReading.spo2,
+                            blood_glucose: latestReading.blood_glucose,
+                            respiration_rate: latestReading.respiration_rate,
+                            temperature: latestReading.temperature || 98.6
+                        },
+                        userId: user.userName
+                    })
+                });
+
+                if (!mlResponse.ok) {
+                    throw new Error('ML analysis request failed');
+                }
+
+                const mlResult = await mlResponse.json();
+                
+                if (mlResult.success) {
+                    displayMLAnalysisResults(mlResult.analysis, mlResult.history_count);
+                } else {
+                    throw new Error(mlResult.message || 'ML analysis failed');
+                }
+
+            } catch (error) {
+                console.error('ML Analysis Error:', error);
+                resultsDiv.innerHTML = `
+                    <div class="p-6 bg-red-50 border border-red-200 rounded-lg">
+                        <p class="text-red-800">❌ ML analysis failed: ${error.message}</p>
+                        <p class="text-sm text-red-600 mt-2">Please try again or contact support if the issue persists.</p>
+                    </div>
+                `;
+            } finally {
+                mlBtn.disabled = false;
+                mlBtn.innerHTML = '<i class="fas fa-robot mr-2"></i>Run AI Analysis';
+            }
+        }
+
+        function displayMLAnalysisResults(analysis, historyCount) {
+            const resultsDiv = document.getElementById('ml-analysis-results');
+            
+            const currentAnalysis = analysis.current_analysis;
+            const personalBaseline = analysis.personal_baseline;
+            const predictiveAnalysis = analysis.predictive_analysis;
+            const trendAnalysis = analysis.trend_analysis;
+            const recommendations = analysis.recommendations;
+            const dataQuality = analysis.data_quality;
+
+            let html = '<div class="space-y-6">';
+
+            // Data Quality Indicator
+            html += `
+                <div class="p-4 bg-white rounded-lg border border-purple-200">
+                    <h4 class="font-semibold text-purple-800 mb-2 flex items-center">
+                        <i class="fas fa-database mr-2"></i>Analysis Quality
+                    </h4>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                        <div class="text-center">
+                            <div class="font-semibold text-gray-700">History</div>
+                            <div class="text-2xl font-bold ${historyCount >= 10 ? 'text-green-600' : historyCount >= 5 ? 'text-yellow-600' : 'text-red-600'}">${historyCount}</div>
+                            <div class="text-xs text-gray-500">readings</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="font-semibold text-gray-700">Baseline</div>
+                            <div class="text-2xl">${dataQuality.has_personal_baseline ? '✅' : '❌'}</div>
+                            <div class="text-xs text-gray-500">${dataQuality.has_personal_baseline ? 'Available' : 'Need 3+'}</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="font-semibold text-gray-700">Prediction</div>
+                            <div class="text-2xl">${dataQuality.predictive_analysis_available ? '✅' : '❌'}</div>
+                            <div class="text-xs text-gray-500">${dataQuality.predictive_analysis_available ? 'Available' : 'Need 5+'}</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="font-semibold text-gray-700">Risk</div>
+                            <div class="text-2xl">${dataQuality.risk_assessment_available ? '✅' : '❌'}</div>
+                            <div class="text-xs text-gray-500">${dataQuality.risk_assessment_available ? 'Available' : 'Need 5+'}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Sensor Anomaly Detection
+            if (currentAnalysis.sensor_analysis && !currentAnalysis.sensor_analysis.error) {
+                const sensor = currentAnalysis.sensor_analysis;
+                const sensorClass = sensor.is_anomaly ? 'bg-red-50 border-red-300' : 'bg-green-50 border-green-300';
+                const sensorIcon = sensor.is_anomaly ? 'fa-exclamation-triangle text-red-600' : 'fa-check-circle text-green-600';
+                
+                html += `
+                    <div class="p-4 rounded-lg border-2 ${sensorClass}">
+                        <h4 class="font-semibold mb-2 flex items-center">
+                            <i class="fas ${sensorIcon} mr-2"></i>Sensor Anomaly Detection
+                        </h4>
+                        <p class="text-sm">${sensor.is_anomaly ? '⚠️ Sensor anomaly detected!' : '✅ All sensors functioning normally'}</p>
+                        <p class="text-xs text-gray-600 mt-1">Confidence: ${(sensor.confidence * 100).toFixed(1)}% | Severity: ${sensor.severity}</p>
+                    </div>
+                `;
+            }
+
+            // Personal Baseline
+            if (personalBaseline && dataQuality.has_personal_baseline) {
+                html += `
+                    <div class="p-4 rounded-lg border-2 bg-purple-50 border-purple-300">
+                        <h4 class="font-semibold text-purple-800 mb-3 flex items-center">
+                            <i class="fas fa-user-chart mr-2"></i>Your Personal Baseline
+                        </h4>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                            ${personalBaseline.heart_rate ? `
+                                <div class="text-center p-2 bg-white rounded">
+                                    <div class="font-semibold">Heart Rate</div>
+                                    <div class="text-lg font-bold text-purple-600">${Math.round(personalBaseline.heart_rate.mean)}</div>
+                                    <div class="text-gray-500">± ${Math.round(personalBaseline.heart_rate.std)} bpm</div>
+                                    <div class="text-xs mt-1 ${personalBaseline.heart_rate.trend === 'increasing' ? 'text-red-500' : personalBaseline.heart_rate.trend === 'decreasing' ? 'text-green-500' : 'text-blue-500'}">
+                                        ${personalBaseline.heart_rate.trend}
+                                    </div>
+                                </div>
+                            ` : ''}
+                            ${personalBaseline.spo2 ? `
+                                <div class="text-center p-2 bg-white rounded">
+                                    <div class="font-semibold">SpO₂</div>
+                                    <div class="text-lg font-bold text-purple-600">${Math.round(personalBaseline.spo2.mean)}</div>
+                                    <div class="text-gray-500">± ${Math.round(personalBaseline.spo2.std)}%</div>
+                                    <div class="text-xs mt-1 ${personalBaseline.spo2.trend === 'decreasing' ? 'text-red-500' : personalBaseline.spo2.trend === 'increasing' ? 'text-green-500' : 'text-blue-500'}">
+                                        ${personalBaseline.spo2.trend}
+                                    </div>
+                                </div>
+                            ` : ''}
+                            ${personalBaseline.blood_glucose ? `
+                                <div class="text-center p-2 bg-white rounded">
+                                    <div class="font-semibold">Glucose</div>
+                                    <div class="text-lg font-bold text-purple-600">${Math.round(personalBaseline.blood_glucose.mean)}</div>
+                                    <div class="text-gray-500">± ${Math.round(personalBaseline.blood_glucose.std)}</div>
+                                    <div class="text-xs mt-1 ${personalBaseline.blood_glucose.trend === 'increasing' ? 'text-red-500' : personalBaseline.blood_glucose.trend === 'decreasing' ? 'text-green-500' : 'text-blue-500'}">
+                                        ${personalBaseline.blood_glucose.trend}
+                                    </div>
+                                </div>
+                            ` : ''}
+                            ${personalBaseline.respiration_rate ? `
+                                <div class="text-center p-2 bg-white rounded">
+                                    <div class="font-semibold">Resp. Rate</div>
+                                    <div class="text-lg font-bold text-purple-600">${Math.round(personalBaseline.respiration_rate.mean)}</div>
+                                    <div class="text-gray-500">± ${Math.round(personalBaseline.respiration_rate.std)}</div>
+                                    <div class="text-xs mt-1 ${personalBaseline.respiration_rate.trend === 'increasing' ? 'text-red-500' : personalBaseline.respiration_rate.trend === 'decreasing' ? 'text-green-500' : 'text-blue-500'}">
+                                        ${personalBaseline.respiration_rate.trend}
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Personal Anomaly Detection
+            if (currentAnalysis.personal_anomaly && currentAnalysis.personal_anomaly.personal_anomaly) {
+                const anomalies = currentAnalysis.personal_anomaly.anomalies || [];
+                html += `
+                    <div class="p-4 rounded-lg border-2 bg-yellow-50 border-yellow-300">
+                        <h4 class="font-semibold text-yellow-800 mb-2 flex items-center">
+                            <i class="fas fa-exclamation-circle mr-2"></i>Personal Anomaly Detected
+                        </h4>
+                        <p class="text-sm text-yellow-700 mb-2">Your current readings are unusual compared to your personal baseline:</p>
+                        <ul class="text-sm space-y-1">
+                            ${anomalies.map(a => `
+                                <li class="flex justify-between">
+                                    <span>${a.vital.replace('_', ' ')}:</span>
+                                    <span class="font-semibold">${a.current} (your avg: ${a.personal_mean}, z-score: ${a.z_score})</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            // Respiratory Analysis
+            if (currentAnalysis.respiratory_analysis && !currentAnalysis.respiratory_analysis.error) {
+                const resp = currentAnalysis.respiratory_analysis;
+                const isNormal = resp.predicted_condition === 'Normal';
+                const respClass = isNormal ? 'bg-green-50 border-green-300' : 
+                                resp.risk_level === 'high' ? 'bg-red-50 border-red-300' : 'bg-yellow-50 border-yellow-300';
+                
+                html += `
+                    <div class="p-4 rounded-lg border-2 ${respClass}">
+                        <h4 class="font-semibold mb-2 flex items-center">
+                            <i class="fas fa-lungs mr-2"></i>Respiratory Disease Prediction
+                        </h4>
+                        <p class="text-sm"><strong>Prediction:</strong> ${resp.predicted_condition} (${(resp.confidence * 100).toFixed(1)}% confidence)</p>
+                        <p class="text-xs text-gray-600 mt-1">Personal Context: ${resp.personal_context}</p>
+                        <p class="text-xs text-gray-600">Risk Level: ${resp.risk_level}</p>
+                    </div>
+                `;
+            }
+
+            // Future Predictions
+            if (predictiveAnalysis.future_vitals) {
+                const future = predictiveAnalysis.future_vitals;
+                html += `
+                    <div class="p-4 rounded-lg border-2 bg-blue-50 border-blue-300">
+                        <h4 class="font-semibold text-blue-800 mb-2 flex items-center">
+                            <i class="fas fa-crystal-ball mr-2"></i>Predictive Vital Signs Forecast
+                        </h4>
+                        <p class="text-sm text-blue-700 mb-2">Based on your trends, your next readings may be:</p>
+                        <div class="grid grid-cols-3 gap-3 text-sm">
+                            <div class="text-center p-2 bg-white rounded">
+                                <div class="font-semibold">Heart Rate</div>
+                                <div class="text-xl font-bold text-blue-600">${Math.round(future.predicted_heart_rate)}</div>
+                                <div class="text-xs text-gray-500">bpm</div>
+                            </div>
+                            <div class="text-center p-2 bg-white rounded">
+                                <div class="font-semibold">SpO₂</div>
+                                <div class="text-xl font-bold text-blue-600">${Math.round(future.predicted_spo2)}</div>
+                                <div class="text-xs text-gray-500">%</div>
+                            </div>
+                            <div class="text-center p-2 bg-white rounded">
+                                <div class="font-semibold">Resp. Rate</div>
+                                <div class="text-xl font-bold text-blue-600">${Math.round(future.predicted_respiration_rate)}</div>
+                                <div class="text-xs text-gray-500">/min</div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-blue-600 mt-2">Confidence: ${(future.confidence * 100).toFixed(0)}% | Horizon: ${future.prediction_horizon}</p>
+                    </div>
+                `;
+            }
+
+            // Future Risk Assessment
+            if (predictiveAnalysis.future_risk && predictiveAnalysis.future_risk.risk_level !== 'insufficient_data') {
+                const risk = predictiveAnalysis.future_risk;
+                const riskClass = risk.risk_level === 'high' ? 'bg-red-50 border-red-300' : 
+                                risk.risk_level === 'moderate' ? 'bg-orange-50 border-orange-300' : 
+                                risk.risk_level === 'low' ? 'bg-yellow-50 border-yellow-300' : 'bg-green-50 border-green-300';
+                const riskIcon = risk.risk_level === 'high' ? 'fa-exclamation-triangle text-red-600' : 
+                               risk.risk_level === 'moderate' ? 'fa-exclamation-circle text-orange-600' : 
+                               'fa-info-circle text-blue-600';
+                
+                html += `
+                    <div class="p-4 rounded-lg border-2 ${riskClass}">
+                        <h4 class="font-semibold mb-2 flex items-center">
+                            <i class="fas ${riskIcon} mr-2"></i>Future Respiratory Risk Assessment
+                        </h4>
+                        <p class="text-sm mb-2"><strong>Risk Level:</strong> ${risk.risk_level.toUpperCase()} (Score: ${risk.risk_score}/10)</p>
+                        <p class="text-sm mb-2">${risk.message}</p>
+                        
+                        ${Object.keys(risk.risk_factors).length > 0 ? `
+                            <div class="mt-3">
+                                <p class="text-xs font-semibold mb-1">Risk Factors Detected:</p>
+                                <ul class="text-xs space-y-1">
+                                    ${Object.entries(risk.risk_factors).map(([key, factor]) => `
+                                        <li>• ${factor.description} (${factor.severity} severity)</li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                        ` : ''}
+                        
+                        ${risk.recommendation && risk.recommendation.length > 0 ? `
+                            <div class="mt-3">
+                                <p class="text-xs font-semibold mb-1">Recommendations:</p>
+                                <ul class="text-xs space-y-1">
+                                    ${risk.recommendation.map(rec => `<li>• ${rec}</li>`).join('')}
+                                </ul>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            // AI Recommendations
+            if (recommendations && recommendations.length > 0) {
+                html += `
+                    <div class="p-4 rounded-lg border-2 bg-indigo-50 border-indigo-300">
+                        <h4 class="font-semibold text-indigo-800 mb-3 flex items-center">
+                            <i class="fas fa-lightbulb mr-2"></i>AI-Powered Recommendations
+                        </h4>
+                        <div class="space-y-2">
+                            ${recommendations.map(rec => `
+                                <div class="p-3 bg-white rounded-lg border-l-4 ${
+                                    rec.priority === 'high' ? 'border-red-400' : 
+                                    rec.priority === 'medium' ? 'border-yellow-400' : 'border-blue-400'
+                                }">
+                                    <div class="flex items-start">
+                                        <i class="fas ${rec.icon || 'fa-info-circle'} mr-2 mt-1 ${
+                                            rec.priority === 'high' ? 'text-red-600' : 
+                                            rec.priority === 'medium' ? 'text-yellow-600' : 'text-blue-600'
+                                        }"></i>
+                                        <div>
+                                            <p class="text-sm font-medium">${rec.message}</p>
+                                            <p class="text-xs text-gray-500 mt-1">Priority: ${rec.priority} | Type: ${rec.type.replace('_', ' ')}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += '</div>';
+            resultsDiv.innerHTML = html;
+        }
+
+        async function performAnalysis() {
+            const user = getUser();
+            if (!user) {
+                window.location.href = "index.html";
+                return;
+            }
+            
+            document.getElementById('current-username').textContent = user.userName;
+            
+            console.log('Fetching user history for:', user.userName);
+            const result = await fetchUserHistory();
+            console.log('History result:', result);
+            
+            if (!result.success) {
+                document.getElementById('detailed-analysis').innerHTML = `
+                    <div class="text-center p-8 text-red-500">
+                        <i class="fas fa-exclamation-triangle text-3xl mb-4"></i>
+                        <p>Error loading health data: ${result.message || 'Unknown error'}</p>
+                        <p class="mt-2">Please check your connection and try again.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            if (result.history.length === 0) {
+                document.getElementById('detailed-analysis').innerHTML = `
+                    <div class="text-center p-8 text-gray-500">
+                        <i class="fas fa-info-circle text-3xl mb-4"></i>
+                        <p>No health data available for analysis.</p>
+                        <p class="mt-2">Take some readings on the dashboard first!</p>
+                        <a href="dashboard.html" class="mt-4 inline-block px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                            Go to Dashboard
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+            
+            const readings = result.history;
+            console.log(`Analyzing ${readings.length} readings`);
+            
+            const current = readings[0]; // Most recent
+            const previous = readings.length > 1 ? readings[1] : null; // Second most recent if available
+            
+            // Calculate averages
+            const average = {
+                heart_rate: Math.round(readings.reduce((sum, r) => sum + (r.heart_rate || 0), 0) / readings.length),
+                spo2: Math.round(readings.reduce((sum, r) => sum + (r.spo2 || 0), 0) / readings.length),
+                blood_glucose: Math.round(readings.reduce((sum, r) => sum + (r.blood_glucose || 0), 0) / readings.length),
+                respiration_rate: Math.round(readings.reduce((sum, r) => sum + (r.respiration_rate || 0), 0) / readings.length)
+            };
+            
+            // Calculate trends (works with any number of readings)
+            const hrTrend = calculateTrend(current.heart_rate, previous?.heart_rate);
+            const spo2Trend = calculateTrend(current.spo2, previous?.spo2);
+            const bgTrend = calculateTrend(current.blood_glucose, previous?.blood_glucose);
+            const rrTrend = calculateTrend(current.respiration_rate, previous?.respiration_rate);
+            
+            // Update trend cards
+            updateTrendCard('hr', current.heart_rate, previous?.heart_rate, hrTrend);
+            updateTrendCard('spo2', current.spo2, previous?.spo2, spo2Trend);
+            updateTrendCard('bg', current.blood_glucose, previous?.blood_glucose, bgTrend);
+            updateTrendCard('rr', current.respiration_rate, previous?.respiration_rate, rrTrend);
+            
+            // Calculate and display health score (use all available readings)
+            const healthScore = calculateHealthScore(readings);
+            updateHealthScore(healthScore, readings.length);
+            
+            // Create charts (limit to last 10 for better visualization)
+            const chartReadings = readings.slice(0, Math.min(10, readings.length));
+            createTrendChart(chartReadings);
+            createComparisonChart(current, average);
+            
+            // Enhanced trend analysis for overall health direction
+            const overallTrend = calculateOverallHealthTrend(readings);
+            
+            // Generate analysis
+            const analysis = {
+                heartRate: { trend: getTrendClass('hr', hrTrend.direction, hrTrend.change) },
+                spo2: { trend: getTrendClass('spo2', spo2Trend.direction, spo2Trend.change) },
+                bloodGlucose: { trend: getTrendClass('bg', bgTrend.direction, bgTrend.change) },
+                respirationRate: { trend: getTrendClass('rr', rrTrend.direction, rrTrend.change) },
+                overallTrend: overallTrend
+            };
+            
+            displayDetailedAnalysis(analysis, readings);
+            displayRecommendations(generateRecommendations(analysis));
+        }
+
+        function updateTrendCard(vital, current, previous, trend) {
+            document.getElementById(`${vital}-current`).textContent = current || '--';
+            document.getElementById(`${vital}-previous`).textContent = previous || '--';
+            
+            const changeEl = document.getElementById(`${vital}-change`);
+            const cardEl = document.getElementById(`${vital}-trend`);
+            
+            if (trend.direction === 'up') {
+                changeEl.innerHTML = `<i class="fas fa-arrow-up"></i> +${Math.abs(trend.percentage)}%`;
+                changeEl.className = 'text-sm font-bold text-red-600';
+            } else if (trend.direction === 'down') {
+                changeEl.innerHTML = `<i class="fas fa-arrow-down"></i> -${Math.abs(trend.percentage)}%`;
+                changeEl.className = 'text-sm font-bold text-green-600';
+            } else {
+                changeEl.innerHTML = `<i class="fas fa-minus"></i> 0%`;
+                changeEl.className = 'text-sm font-bold text-gray-600';
+            }
+            
+            // Add trend class to card
+            cardEl.classList.remove('improvement', 'deterioration', 'stable');
+            cardEl.classList.add(getTrendClass(vital, trend.direction, trend.change));
+        }
+
+        function updateHealthScore(score, readingCount) {
+            const scoreEl = document.getElementById('health-score');
+            const trendEl = document.getElementById('health-trend');
+            const cardEl = document.getElementById('health-score-card');
+            const descEl = document.getElementById('score-description');
+            
+            scoreEl.textContent = score;
+            trendEl.textContent = getHealthScoreText(score);
+            descEl.textContent = `Based on ${readingCount} reading${readingCount !== 1 ? 's' : ''}`;
+            
+            const colors = getHealthScoreColor(score);
+            cardEl.className = `mb-8 p-6 rounded-2xl shadow-xl border-2 ${colors.bg} ${colors.border}`;
+            scoreEl.className = `text-5xl font-bold mb-2 ${colors.text}`;
+            trendEl.className = `text-lg font-semibold ${colors.text}`;
+        }
+
+        function displayDetailedAnalysis(analysis, readings) {
+            const analysisEl = document.getElementById('detailed-analysis');
+            
+            const totalReadings = readings.length;
+            const daysTracked = Math.ceil((new Date(readings[0].timestamp) - new Date(readings[readings.length - 1].timestamp)) / (1000 * 60 * 60 * 24)) || 1;
+            
+            // Get trend direction indicators
+            const getTrendIcon = (trend) => {
+                switch(trend) {
+                    case 'improvement': return '<i class="fas fa-arrow-up text-green-600"></i>';
+                    case 'deterioration': return '<i class="fas fa-arrow-down text-red-600"></i>';
+                    default: return '<i class="fas fa-minus text-blue-600"></i>';
+                }
+            };
+            
+            const getTrendText = (trend) => {
+                switch(trend) {
+                    case 'improvement': return 'Improving';
+                    case 'deterioration': return 'Needs Attention';
+                    default: return 'Stable';
+                }
+            };
+            
+            analysisEl.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                        <h4 class="font-semibold text-blue-800 mb-2">
+                            <i class="fas fa-chart-bar mr-2"></i>Data Summary
+                        </h4>
+                        <ul class="text-sm text-blue-700 space-y-1">
+                            <li>• Total readings: ${totalReadings}</li>
+                            <li>• Days tracked: ${daysTracked}</li>
+                            <li>• Average per day: ${(totalReadings / daysTracked).toFixed(1)}</li>
+                            <li>• Latest reading: ${new Date(readings[0].timestamp).toLocaleDateString()}</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                        <h4 class="font-semibold text-green-800 mb-2">
+                            <i class="fas fa-trending-up mr-2"></i>Individual Trends
+                        </h4>
+                        <ul class="text-sm text-green-700 space-y-1">
+                            <li>• Heart Rate: ${getTrendIcon(analysis.heartRate.trend)} ${getTrendText(analysis.heartRate.trend)}</li>
+                            <li>• SpO₂: ${getTrendIcon(analysis.spo2.trend)} ${getTrendText(analysis.spo2.trend)}</li>
+                            <li>• Blood Glucose: ${getTrendIcon(analysis.bloodGlucose.trend)} ${getTrendText(analysis.bloodGlucose.trend)}</li>
+                            <li>• Respiration: ${getTrendIcon(analysis.respirationRate.trend)} ${getTrendText(analysis.respirationRate.trend)}</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="mt-6 p-4 rounded-lg ${analysis.overallTrend === 'improvement' ? 'bg-green-50 border-green-200' : analysis.overallTrend === 'deterioration' ? 'bg-red-50 border-red-200' : 'bg-blue-50 border-blue-200'} border">
+                    <h4 class="font-semibold mb-2 ${analysis.overallTrend === 'improvement' ? 'text-green-800' : analysis.overallTrend === 'deterioration' ? 'text-red-800' : 'text-blue-800'}">
+                        ${getTrendIcon(analysis.overallTrend)}
+                        Overall Health Trend: ${getTrendText(analysis.overallTrend)}
+                    </h4>
+                    <p class="text-sm ${analysis.overallTrend === 'improvement' ? 'text-green-700' : analysis.overallTrend === 'deterioration' ? 'text-red-700' : 'text-blue-700'}">
+                        ${analysis.overallTrend === 'improvement' ? 'Your health metrics show positive improvement over time. Keep up the excellent work!' : 
+                          analysis.overallTrend === 'deterioration' ? 'Some health metrics need attention. Consider consulting healthcare professionals and reviewing your lifestyle habits.' :
+                          'Your health metrics are relatively stable. Continue monitoring and maintaining healthy habits.'}
+                    </p>
+                </div>
+            `;
+        }
+
+        function displayRecommendations(recommendations) {
+            const recEl = document.getElementById('recommendations');
+            
+            recEl.innerHTML = recommendations.map(rec => `
+                <div class="flex items-start space-x-3 p-3 bg-white rounded-lg border border-gray-200">
+                    <i class="fas ${rec.icon} text-xl ${rec.color} mt-1"></i>
+                    <div>
+                        <h5 class="font-semibold text-gray-800">${rec.title}</h5>
+                        <p class="text-sm text-gray-600 mt-1">${rec.text}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Initialize
+        window.onload = function() {
+            const user = getUser();
+            if (!user) {
+                window.location.href = "index.html";
+                return;
+            }
+            
+            performAnalysis();
+        };
+    </script>
+</body>
+</html>

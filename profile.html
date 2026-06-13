@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Profile - Health Dashboard</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            min-height: 100vh;
+        }
+        .container { 
+            max-width: 900px; 
+            width: 95%; 
+            background: white; 
+            padding: 40px; 
+            border-radius: 24px; 
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); 
+        }
+        .profile-field { 
+            padding: 16px 0; 
+            border-bottom: 2px solid #f1f5f9; 
+        }
+        .profile-field:last-child { border-bottom: none; }
+        .status-verified { 
+            color: #10b981; 
+            background: #d1fae5;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+        .status-unverified { 
+            color: #ef4444; 
+            background: #fee2e2;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center min-h-screen p-6">
+
+    <nav class="w-full max-w-4xl bg-white p-5 mb-6 rounded-2xl shadow-xl flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-gray-800">
+            <i class="fas fa-heartbeat mr-2 text-blue-600"></i>Health Monitor
+        </h1>
+        <div class="flex space-x-6">
+            <a href="dashboard.html" class="text-gray-600 hover:text-blue-600 transition font-medium">Dashboard</a>
+            <a href="pastdata.html" class="text-gray-600 hover:text-blue-600 transition font-medium">History</a>
+            <a href="analysis.html" class="text-gray-600 hover:text-blue-600 transition font-medium">Analysis</a>
+            <a href="profile.html" class="text-blue-600 font-bold border-b-2 border-blue-600 pb-1">Profile</a>
+            <a href="#" onclick="logout()" class="text-red-500 hover:text-red-700 font-semibold transition">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold mb-2 text-gray-800">
+                <i class="fas fa-user-circle mr-3 text-blue-600"></i> User Profile
+            </h2>
+            <p class="text-gray-600">Manage your personal information and settings</p>
+        </div>
+
+        <h3 class="text-xl font-bold text-gray-800 mb-4 pb-3 border-b-2 border-blue-500 flex items-center">
+            <i class="fas fa-info-circle mr-2 text-blue-600"></i> Personal Details
+        </h3>
+        <div id="personal-details-container" class="space-y-3">
+            <div class="profile-field flex justify-between items-center">
+                <span class="text-gray-500 font-medium flex items-center"><i class="fas fa-user mr-2 text-purple-500"></i> Username:</span>
+                <span id="profile-username" class="font-bold text-gray-800">Loading...</span>
+            </div>
+            <div class="profile-field flex justify-between items-center">
+                <span class="text-gray-500 font-medium flex items-center"><i class="fas fa-birthday-cake mr-2 text-purple-500"></i> Age:</span>
+                <span id="profile-age" class="font-bold text-gray-800">N/A</span>
+            </div>
+            <div class="profile-field flex justify-between items-center">
+                <span class="text-gray-500 font-medium flex items-center"><i class="fas fa-phone mr-2 text-purple-500"></i> Contact Phone:</span>
+                <span id="profile-phone" class="font-bold text-gray-800">N/A</span>
+            </div>
+        </div>
+
+        <h3 class="text-xl font-bold text-gray-800 mt-8 mb-4 pb-3 border-b-2 border-blue-500 flex items-center">
+            <i class="fas fa-shield-alt mr-2 text-blue-600"></i> Guardian Details
+        </h3>
+        <div id="guardian-details-container" class="space-y-3">
+            <div class="p-4 bg-yellow-100 text-yellow-800 rounded-lg text-sm">
+                <i class="fas fa-sync fa-spin mr-2"></i> Loading guardian details...
+            </div>
+        </div>
+
+        <div class="flex justify-end mt-6">
+            <button onclick="document.getElementById('edit-modal').classList.remove('hidden')"
+                    class="py-2 px-5 bg-gradient-to-r from-green-600 to-green-700 text-white font-bold rounded-xl shadow-lg transition hover:scale-105">
+                <i class="fas fa-plus mr-2"></i> Add/Update Details
+            </button>
+        </div>
+
+        <h3 class="text-xl font-bold text-gray-800 mt-8 mb-4 pb-3 border-b-2 border-blue-500 flex items-center">
+            <i class="fas fa-map-marker-alt mr-2 text-blue-600"></i> Primary Location
+        </h3>
+        <div id="location-details-container" class="space-y-3">
+            <div class="p-4 bg-yellow-100 text-yellow-800 rounded-lg text-sm">
+                <i class="fas fa-sync fa-spin mr-2"></i> Loading location details...
+            </div>
+        </div>
+        
+        <div class="flex justify-end mt-10">
+            <button id="edit-profile-btn" onclick="document.getElementById('edit-modal').classList.remove('hidden')"
+                    class="py-3 px-6 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-bold rounded-xl shadow-lg transition hover:scale-105 hover:from-blue-700 hover:to-blue-800">
+                <i class="fas fa-edit mr-2"></i> Edit Profile
+            </button>
+        </div>
+    </div>
+
+    <div id="edit-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <h3 class="text-lg font-bold mb-4">Edit Profile Details</h3>
+            <form id="edit-form" class="max-h-96 overflow-y-auto pr-2">
+                <h4 class="font-semibold mb-3 text-blue-700 flex items-center">
+                    <i class="fas fa-user mr-2"></i>Your Information
+                </h4>
+                <div class="mb-3">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="edit-age">Age</label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="edit-age" type="number" placeholder="Your Age">
+                </div>
+                <div class="mb-3">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="edit-phone">Phone Number</label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="edit-phone" type="tel" placeholder="Your Phone">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="edit-whatsapp">WhatsApp Number</label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="edit-whatsapp" type="tel" placeholder="WhatsApp (if different)">
+                </div>
+                
+                <h4 class="font-semibold mt-6 mb-3 text-blue-700 flex items-center">
+                    <i class="fas fa-user-shield mr-2"></i>Guardian Information
+                </h4>
+                <div class="mb-3">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="edit-guardian-name">Guardian Name</label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="edit-guardian-name" type="text" placeholder="Guardian's Name">
+                </div>
+                <div class="mb-3">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="edit-guardian-rel">Relationship</label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="edit-guardian-rel" type="text" placeholder="Relationship">
+                </div>
+                <div class="mb-3">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="edit-guardian-phone">Guardian Phone</label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="edit-guardian-phone" type="tel" placeholder="Guardian's Phone">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="edit-guardian-whatsapp">Guardian WhatsApp</label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="edit-guardian-whatsapp" type="tel" placeholder="WhatsApp (if different)">
+                </div>
+
+                <div class="flex items-center justify-between mt-6">
+                    <button class="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="submit">
+                        <i class="fas fa-save mr-2"></i>Save Changes
+                    </button>
+                    <button class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="button" onclick="document.getElementById('edit-modal').classList.add('hidden')">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const BACKEND_URL = 'http://localhost:3000';
+
+        function getUser() {
+            try { return JSON.parse(localStorage.getItem("hm_user")); } catch (e) { return null; }
+        }
+
+        function logout() {
+            localStorage.removeItem("hm_user");
+            localStorage.removeItem("hm_user_location"); 
+            localStorage.removeItem("hm_current_readings"); 
+            localStorage.removeItem("hm_current_analysis"); 
+            localStorage.removeItem("hm_all_user_readings");
+            window.location.href = "index.html";
+        }
+        
+        // NEW FUNCTION: Displays the user's primary location details
+        function displayLocationDetails(userData) {
+            const locationData = userData.primaryLocation;
+            const container = document.getElementById('location-details-container');
+            
+            if (!locationData || !locationData.city) {
+                container.innerHTML = `<div class="p-4 bg-gray-50 text-gray-500 rounded-lg text-sm">
+                    <i class="fas fa-info-circle mr-2"></i> No primary location has been recorded yet. It will be saved the first time you get a reading on the Dashboard.
+                </div>`;
+                return;
+            }
+
+            let displayHtml = `
+                <div class="profile-field flex justify-between items-center">
+                    <span class="text-gray-500 font-medium flex items-center"><i class="fas fa-city mr-2 text-purple-500"></i> City:</span>
+                    <span class="font-bold text-gray-800">${locationData.city || 'N/A'}</span>
+                </div>
+                <div class="profile-field flex justify-between items-center">
+                    <span class="text-gray-500 font-medium flex items-center"><i class="fas fa-globe-asia mr-2 text-purple-500"></i> State/Province:</span>
+                    <span class="font-bold text-gray-800">${locationData.state || 'N/A'}</span>
+                </div>
+                <div class="profile-field flex justify-between items-center">
+                    <span class="text-gray-500 font-medium flex items-center"><i class="fas fa-thumbtack mr-2 text-purple-500"></i> Pincode:</span>
+                    <span class="font-bold text-gray-800">${locationData.pincode || 'N/A'}</span>
+                </div>
+                <div class="profile-field flex justify-between items-center">
+                    <span class="text-gray-500 font-medium flex items-center"><i class="fas fa-compass mr-2 text-purple-500"></i> Co-ordinates:</span>
+                    <span class="font-bold text-gray-800">Lat: ${parseFloat(locationData.lat).toFixed(4)}, Lon: ${parseFloat(locationData.lon).toFixed(4)}</span>
+                </div>
+            `;
+            
+            container.innerHTML = displayHtml;
+        }
+
+        function displayGuardianDetails(userData) {
+            const guardianData = userData.guardian || {};
+            const isVerified = userData.isEmailVerified;
+            const statusClass = isVerified ? 'status-verified' : 'status-unverified';
+            const statusIcon = isVerified ? 'fa-check-circle' : 'fa-times-circle';
+            const statusText = isVerified ? 'Verified' : 'Unverified';
+
+            const guardianDetailsHTML = `
+                <div class="profile-field flex justify-between items-center">
+                    <span class="text-gray-500 font-medium flex items-center"><i class="fas fa-user-shield mr-2 text-blue-500"></i> Guardian Name:</span>
+                    <span class="font-bold text-gray-800">${guardianData.name || 'N/A'}</span>
+                </div>
+                <div class="profile-field flex justify-between items-center">
+                    <span class="text-gray-500 font-medium flex items-center"><i class="fas fa-heart mr-2 text-blue-500"></i> Relationship:</span>
+                    <span class="font-bold text-gray-800">${guardianData.relationship || 'N/A'}</span>
+                </div>
+                <div class="profile-field flex justify-between items-center">
+                    <span class="text-gray-500 font-medium flex items-center"><i class="fas fa-phone mr-2 text-blue-500"></i> Guardian Phone:</span>
+                    <span class="font-bold text-gray-800">${guardianData.phone || 'N/A'}</span> 
+                </div>
+                <div class="profile-field flex justify-between items-center">
+                    <span class="text-gray-500 font-medium flex items-center"><i class="fas fa-whatsapp mr-2 text-green-500"></i> Guardian WhatsApp:</span>
+                    <span class="font-bold text-gray-800">${guardianData.whatsapp || guardianData.phone || 'N/A'}</span>
+                </div>
+                <div class="profile-field flex justify-between items-center">
+                    <span class="text-gray-500 font-medium flex items-center"><i class="fas fa-envelope mr-2 text-blue-500"></i> Guardian Email:</span>
+                    <span class="font-bold text-gray-800">${guardianData.email || 'None Registered'}</span>
+                </div>
+                <div class="profile-field flex justify-between items-center">
+                    <span class="text-gray-500 font-medium flex items-center"><i class="fas fa-lock mr-2 text-blue-500"></i> Email Verification Status:</span>
+                    <span class="font-bold flex items-center ${statusClass}">
+                        <i class="fas ${statusIcon} mr-2"></i> ${statusText}
+                    </span>
+                </div>
+            `;
+            document.getElementById('guardian-details-container').innerHTML = guardianDetailsHTML;
+        }
+
+        async function loadProfile() {
+            const user = getUser();
+            if (!user) {
+                window.location.href = "index.html";
+                return;
+            }
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/profile/${user.userName}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const userData = data.user;
+                    // Update localStorage with fresh data
+                    localStorage.setItem("hm_user", JSON.stringify(userData));
+
+                    // Display Personal Details
+                    document.getElementById('profile-username').textContent = userData.userName;
+                    document.getElementById('profile-age').textContent = userData.age || 'N/A';
+                    document.getElementById('profile-phone').textContent = userData.contactPhone || 'N/A';
+
+                    // Prefill Edit Modal
+                    document.getElementById('edit-age').value = userData.age || '';
+                    document.getElementById('edit-phone').value = userData.contactPhone || '';
+                    document.getElementById('edit-whatsapp').value = userData.whatsappNumber || '';
+                    document.getElementById('edit-guardian-name').value = userData.guardian?.name || '';
+                    document.getElementById('edit-guardian-rel').value = userData.guardian?.relationship || '';
+                    document.getElementById('edit-guardian-phone').value = userData.guardian?.phone || '';
+                    document.getElementById('edit-guardian-whatsapp').value = userData.guardian?.whatsapp || '';
+
+                    // Display Guardian Details
+                    displayGuardianDetails(userData);
+                    
+                    // NEW: Display Location Details
+                    displayLocationDetails(userData);
+                } else {
+                    console.error("Failed to fetch profile:", data.message);
+                    alert("Failed to load user profile.");
+                }
+
+            } catch (error) {
+                console.error("Network error fetching profile:", error);
+                alert("Network error: Could not connect to the profile service.");
+            }
+        }
+
+        document.getElementById('edit-form').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            const user = getUser();
+            if (!user) return;
+
+            const updateData = {
+                age: document.getElementById('edit-age').value,
+                contactPhone: document.getElementById('edit-phone').value,
+                whatsappNumber: document.getElementById('edit-whatsapp').value,
+                guardianName: document.getElementById('edit-guardian-name').value,
+                guardianRelationship: document.getElementById('edit-guardian-rel').value,
+                guardianPhone: document.getElementById('edit-guardian-phone').value,
+                guardianWhatsApp: document.getElementById('edit-guardian-whatsapp').value,
+                isEmailVerified: user.isEmailVerified 
+            };
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/profile/${user.userName}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updateData)
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('Profile updated successfully! Refreshing data.');
+                    document.getElementById('edit-modal').classList.add('hidden');
+                    // Force a re-fetch of the profile data
+                    await loadProfile();
+                } else {
+                    alert('Failed to save profile changes: ' + (data.message || 'Server error.'));
+                }
+            } catch (error) {
+                console.error("Profile update network error:", error);
+                alert("Network error during profile update.");
+            }
+        });
+
+
+        window.onload = loadProfile;
+    </script>
+</body>
+</html>

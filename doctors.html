@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Find Specialists Near Me</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+        }
+        .container { max-width: 900px; width: 95%; background: white; padding: 32px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08); }
+        .doctor-card { transition: transform 0.2s, box-shadow 0.2s; }
+        .doctor-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1); }
+        .btn-map { background-color: #3b82f6; } /* Blue for Map */
+        .btn-map:hover { background-color: #2563eb; }
+
+        /* Custom Modal Styles */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.5); z-index: 1000;
+            display: none; align-items: center; justify-content: center;
+        }
+        .modal-content {
+            background: white; padding: 24px; border-radius: 12px;
+            width: 90%; max-width: 400px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body class="flex flex-col items-center min-h-screen p-4">
+
+    <!-- Navigation Bar -->
+    <nav class="w-full max-w-4xl bg-white p-4 mb-6 rounded-xl shadow-lg flex justify-between items-center">
+        <h1 class="text-xl font-bold text-gray-800">Health Monitor</h1>
+        <div class="flex space-x-4">
+            <a href="dashboard.html" class="text-gray-600 hover:text-blue-600">Dashboard</a>
+            <a href="pastdata.html" class="text-gray-600 hover:text-blue-600">History</a>
+            <a href="profile.html" class="text-gray-600 hover:text-blue-600">Profile</a>
+            <a href="#" onclick="logout()" class="text-red-500 hover:text-red-700 font-semibold">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 class="text-2xl font-bold text-gray-800 mb-2 flex items-center">
+            <i class="fas fa-search-location mr-3 text-blue-500"></i> Find a Specialist
+        </h2>
+        <p id="search-query-info" class="text-gray-600 mb-6"></p>
+
+        <div id="doctor-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Doctor cards will be injected here -->
+        </div>
+
+        <p id="no-doctors" class="hidden text-center text-gray-500 mt-8">No specialists found for this query.</p>
+    </div>
+
+    <!-- Custom Message Modal -->
+    <div id="message-modal" class="modal-overlay" onclick="this.style.display='none'">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <h3 id="modal-title" class="text-xl font-bold text-gray-800 mb-3"></h3>
+            <p id="modal-message" class="text-gray-600 mb-4"></p>
+            <button onclick="document.getElementById('message-modal').style.display='none'"
+                class="w-full py-2 px-4 text-white font-semibold rounded-lg bg-blue-500 hover:bg-blue-600 transition duration-200">
+                OK
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- UTILITY FUNCTIONS ---
+        function getUser() {
+            try { return JSON.parse(localStorage.getItem("hm_user")); } catch (e) { return null; }
+        }
+        function logout() {
+            localStorage.removeItem("hm_user");
+            window.location.href = "index.html";
+        }
+
+        /**
+         * Custom message box replacing alert().
+         * @param {string} title The title of the message.
+         * @param {string} message The body content of the message.
+         */
+        function showMessage(title, message) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            document.getElementById('message-modal').style.display = 'flex';
+        }
+
+        // Opens Google Maps in a new tab searching for the doctor's name and location.
+        window.openMapSearch = function(doctorName, location) {
+            const query = `${doctorName} ${location}`;
+            const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+            window.open(mapUrl, '_blank');
+        }
+
+        // Haversine formula to calculate distance between two lat/lon points (in km)
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; // Radius of Earth in kilometers
+            const dLat = (lat2 - lat1) * (Math.PI / 180);
+            const dLon = (lon2 - lon1) * (Math.PI / 180);
+            const a = 
+                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c; // Distance in km
+        }
+
+        // --- MOCK DOCTOR DATA (Simulated Locations near Vijayawada: 16.5160 N, 80.6440 E) ---
+        const MOCK_DOCTORS = [
+            { name: "Dr. Aruna Rao", specialty: "Cardiologist", location: "Hospital A", lat: 16.5135, lon: 80.6400, rating: 4.8 }, // Very close
+            { name: "Dr. Sandeep Kothari", specialty: "Pulmonologist", location: "Clinic B", lat: 16.5170, lon: 80.6450, rating: 4.5 }, // Extremely close
+            { name: "Dr. Preeti Singh", specialty: "Diabetologist", location: "Diabetic Center", lat: 16.5100, lon: 80.6100, rating: 4.9 }, // Central
+            { name: "Dr. Vivek Sharma", specialty: "Cardiologist", location: "City Hospital", lat: 16.6000, lon: 80.7500, rating: 4.2 }, // Farther
+            { name: "Dr. Anil Iyer", specialty: "Diabetologist", location: "Endocrine Unit", lat: 16.5300, lon: 80.5700, rating: 4.7 }, // Moderate distance
+            { name: "Dr. Kavita Patel", specialty: "Pulmonologist", location: "Breathing Institute", lat: 16.4800, lon: 80.5900, rating: 4.6 }, // Other side
+        ];
+
+        function getUrlParameter(name) {
+            name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+            const regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+            const results = regex.exec(location.search);
+            return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+        }
+
+        function renderDoctors() {
+            const specialty = getUrlParameter('specialty');
+            const doctorListEl = document.getElementById('doctor-list');
+            const infoEl = document.getElementById('search-query-info');
+            doctorListEl.innerHTML = '';
+
+            // Using simulated location as Firestore/Geolocation is not available here
+            const userLocString = localStorage.getItem('hm_user_location');
+            const userLocation = userLocString ? JSON.parse(userLocString) : { lat: 16.5160, lon: 80.6440, isSimulated: true, name: "Vijayawada (Fallback)" };
+
+            infoEl.innerHTML = `Searching for **${specialty || 'General'} Specialists** near your location.`;
+            infoEl.classList.add('font-semibold');
+
+            let filteredDoctors = MOCK_DOCTORS;
+            if (specialty) {
+                filteredDoctors = MOCK_DOCTORS.filter(d => d.specialty.toLowerCase() === specialty.toLowerCase());
+            }
+
+            if (filteredDoctors.length === 0) {
+                document.getElementById('no-doctors').classList.remove('hidden');
+                return;
+            }
+
+            // 1. Calculate distance for sorting
+            filteredDoctors.forEach(doctor => {
+                doctor.distance = calculateDistance(userLocation.lat, userLocation.lon, doctor.lat, doctor.lon);
+            });
+
+            // 2. Sort by distance (nearest to farthest)
+            filteredDoctors.sort((a, b) => a.distance - b.distance);
+
+            // 3. Render
+            filteredDoctors.forEach(doctor => {
+                const distanceKm = doctor.distance.toFixed(2);
+                const card = `
+                    <div class="doctor-card p-5 bg-white rounded-xl shadow-md border border-gray-100 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center mb-3">
+                                <i class="fas fa-hospital-alt text-3xl text-blue-500 mr-4"></i>
+                                <div>
+                                    <h3 class="text-xl font-bold text-gray-800">${doctor.name}</h3>
+                                    <p class="text-sm text-blue-600 font-medium">${doctor.specialty}</p>
+                                </div>
+                            </div>
+                            <div class="text-gray-600 text-sm space-y-1">
+                                <p><i class="fas fa-location-arrow mr-2 text-gray-400"></i> ${doctor.location}</p>
+                                <p><i class="fas fa-star mr-2 text-yellow-500"></i> Rating: ${doctor.rating} / 5.0</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 flex justify-between items-center">
+                            <span class="text-lg font-semibold text-gray-800 p-2 bg-blue-50 rounded-lg">
+                                ${distanceKm} km away
+                            </span>
+                            <button onclick="openMapSearch('${doctor.name}', '${doctor.location}')" 
+                                class="py-2 px-4 text-white font-semibold rounded-lg btn-map shadow-md hover:shadow-lg transition duration-200">
+                                <i class="fas fa-map-marker-alt mr-1"></i> View on Map
+                            </button>
+                        </div>
+                    </div>
+                `;
+                doctorListEl.innerHTML += card;
+            });
+        }
+        
+        // --- INITIALIZATION ---
+        window.onload = function() {
+            if (!getUser()) {
+                window.location.href = "index.html";
+                return;
+            }
+            renderDoctors();
+        }
+    </script>
+</body>
+</html>

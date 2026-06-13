@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Health Monitor - Login/Register</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #e0e7ff 0%, #cfe2ff 100%);
+        }
+        .tab-button.active {
+            border-bottom: 3px solid #3b82f6;
+            color: #3b82f6;
+            font-weight: 700;
+        }
+        .hidden { display: none; }
+        .auth-container {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        .input-field {
+            transition: all 0.3s;
+        }
+        .input-field:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+        .btn-gradient {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            transition: all 0.3s;
+        }
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
+            background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="auth-container p-10 w-full max-w-lg">
+        <div class="text-center mb-8">
+            <i class="fas fa-heartbeat text-6xl mb-4 text-blue-600"></i>
+            <h1 class="text-4xl font-bold mb-2 text-gray-800">Health Monitor</h1>
+            <p class="text-gray-600">Your Personal Health Companion</p>
+        </div>
+
+        <div class="flex border-b-2 mb-8">
+            <button id="login-tab-btn" onclick="switchTab('login')" class="tab-button active flex-1 py-3 text-lg font-semibold text-gray-600 hover:text-purple-600 transition duration-200">
+                <i class="fas fa-sign-in-alt mr-2"></i>Login
+            </button>
+            <button id="register-tab-btn" onclick="switchTab('register')" class="tab-button flex-1 py-3 text-lg font-semibold text-gray-600 hover:text-purple-600 transition duration-200">
+                <i class="fas fa-user-plus mr-2"></i>Register
+            </button>
+        </div>
+
+        <div id="login-tab" class="tab-content">
+            <h2 class="text-xl font-semibold mb-4">User Login</h2>
+            
+            <div id="login-error" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert"></div>
+
+            <div class="space-y-4">
+                <div class="relative">
+                    <i class="fas fa-user absolute left-4 top-4 text-gray-400"></i>
+                    <input type="text" id="loginUserName" placeholder="User Name" required class="input-field w-full pl-12 pr-4 py-3 border-2 rounded-xl focus:ring-purple-500 focus:border-purple-500">
+                </div>
+                <div class="relative">
+                    <i class="fas fa-lock absolute left-4 top-4 text-gray-400"></i>
+                    <input type="password" id="loginPassword" placeholder="Password" required class="input-field w-full pl-12 pr-4 py-3 border-2 rounded-xl focus:ring-purple-500 focus:border-purple-500">
+                </div>
+            </div>
+            <button onclick="handleLogin()" class="mt-6 w-full btn-gradient text-white py-3 rounded-xl font-bold shadow-lg">
+                <i class="fas fa-sign-in-alt mr-2"></i>Log In
+            </button>
+        </div>
+
+        <div id="register-tab" class="tab-content hidden">
+            <h2 class="text-xl font-semibold mb-4">New User Registration</h2>
+            
+            <div id="register-form" class="space-y-3">
+                <h3 class="text-md font-bold pt-2 pb-2 text-gray-700 flex items-center">
+                    <i class="fas fa-user mr-2 text-blue-600"></i>Your Details
+                </h3>
+                <input type="text" id="regUserName" placeholder="User Name (e.g., JohnDoe)" required class="input-field w-full px-4 py-3 border-2 rounded-xl">
+                <input type="password" id="regPassword" placeholder="Password" required class="input-field w-full px-4 py-3 border-2 rounded-xl">
+                <input type="number" id="regAge" placeholder="Your Age" min="1" max="120" required class="input-field w-full px-4 py-3 border-2 rounded-xl">
+                <input type="tel" id="regPhone" placeholder="Your Phone Number" required class="input-field w-full px-4 py-3 border-2 rounded-xl">
+                <input type="tel" id="regWhatsApp" placeholder="Your WhatsApp Number (if different)" class="input-field w-full px-4 py-3 border-2 rounded-xl">
+                
+                <h3 class="text-md font-bold pt-4 pb-2 text-gray-700 flex items-center">
+                    <i class="fas fa-user-shield mr-2 text-blue-600"></i>Guardian/Caregiver Details
+                </h3>
+                <input type="text" id="regGuardianName" placeholder="Guardian Name" required class="input-field w-full px-4 py-3 border-2 rounded-xl">
+                <input type="text" id="regGuardianRelation" placeholder="Relationship (e.g., Son, Daughter)" required class="input-field w-full px-4 py-3 border-2 rounded-xl">
+                <input type="tel" id="regGuardianPhone" placeholder="Guardian Phone Number" required class="input-field w-full px-4 py-3 border-2 rounded-xl">
+                <input type="tel" id="regGuardianWhatsApp" placeholder="Guardian WhatsApp (if different)" class="input-field w-full px-4 py-3 border-2 rounded-xl">
+                <input type="email" id="regGuardianEmail" placeholder="Guardian Email (for OTP and alerts)" required class="input-field w-full px-4 py-3 border-2 rounded-xl">
+                
+                <button onclick="sendOtp()" class="mt-4 w-full btn-gradient text-white py-3 rounded-xl font-bold shadow-lg">
+                    <i class="fas fa-paper-plane mr-2"></i>Register & Send OTP
+                </button>
+            </div>
+
+            <div id="otp-form" class="hidden mt-6 p-6 border-2 rounded-2xl bg-gradient-to-r from-yellow-50 to-amber-50 space-y-4 shadow-lg">
+                <div class="text-center">
+                    <i class="fas fa-envelope-open-text text-4xl text-amber-600 mb-3"></i>
+                    <p class="text-sm font-semibold text-gray-700">A 6-digit verification code has been sent to the Guardian Email.</p>
+                </div>
+                <input type="text" id="otpCode" placeholder="Enter OTP Code" required class="input-field w-full px-4 py-3 border-2 rounded-xl text-center text-xl tracking-widest font-bold">
+                <button onclick="verifyOtp()" class="w-full btn-gradient text-white py-3 rounded-xl font-bold shadow-lg">
+                    <i class="fas fa-check-circle mr-2"></i>Verify OTP & Login
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const BACKEND_URL = "http://localhost:3000"; // Ensure this matches your server port
+        let tempUser = null; 
+
+        // --- Utility Functions ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-button').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(tabId + '-tab').classList.remove('hidden');
+            document.getElementById(tabId + '-tab-btn').classList.add('active');
+        }
+        
+        // --- Login Logic (Uses /api/login) ---
+        async function handleLogin() {
+            const userName = document.getElementById('loginUserName').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const errorEl = document.getElementById('login-error');
+            errorEl.classList.add('hidden');
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userName, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Clear any previous user's cached data before logging in new user
+                    localStorage.removeItem("hm_current_readings");
+                    localStorage.removeItem("hm_current_analysis");
+                    localStorage.removeItem("hm_current_user");
+                    localStorage.removeItem("hm_user_location");
+                    localStorage.removeItem("hm_all_user_readings");
+                    
+                    // Successful Login: Save user data received from the server for session management
+                    localStorage.setItem("hm_user", JSON.stringify(data.user));
+                    console.log(`User ${data.user.userName} logged in successfully`);
+                    window.location.href = "dashboard.html";
+                } else {
+                    errorEl.textContent = data.message || 'Invalid User Name or Password.';
+                    errorEl.classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error("Login Network Error:", error);
+                errorEl.textContent = 'Network error. Cannot connect to the server. Is the Node.js backend running on port 3000?';
+                errorEl.classList.remove('hidden');
+            }
+        }
+        
+        // --- Registration Logic (Uses /api/send-otp) ---
+        async function sendOtp() {
+            const userName = document.getElementById('regUserName').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const age = document.getElementById('regAge').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            const whatsapp = document.getElementById('regWhatsApp').value.trim();
+            const guardianName = document.getElementById('regGuardianName').value.trim();
+            const guardianRelation = document.getElementById('regGuardianRelation').value.trim();
+            const guardianPhone = document.getElementById('regGuardianPhone').value.trim();
+            const guardianWhatsApp = document.getElementById('regGuardianWhatsApp').value.trim();
+            const guardianEmail = document.getElementById('regGuardianEmail').value.trim();
+
+            if (!userName || !password || !guardianEmail || !age || !guardianRelation || !phone || !guardianName || !guardianPhone) {
+                alert("Please fill in all required fields (marked with *).");
+                return;
+            }
+
+            // Step 1: Prepare user data for temporary storage
+            tempUser = {
+                userName, 
+                password, 
+                age: parseInt(age), 
+                phone,
+                whatsapp: whatsapp || phone, // Use phone if WhatsApp not provided
+                guardianName, 
+                guardianRelation,
+                guardianPhone,
+                guardianWhatsApp: guardianWhatsApp || guardianPhone, // Use phone if WhatsApp not provided
+                guardianEmail,
+                email: '', 
+                location: { city: 'Unknown', lat: null, lon: null }
+            };
+
+            try {
+                // Step 2: Send OTP via API (OTP is sent to guardianEmail)
+                const response = await fetch(`${BACKEND_URL}/api/send-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userName: userName, email: guardianEmail })
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    alert("OTP sent successfully! Please check the guardian's email.");
+                    document.getElementById('register-form').classList.add('hidden');
+                    document.getElementById('otp-form').classList.remove('hidden');
+                } else {
+                    alert("OTP sending failed: " + (data.message || 'Check console for details.'));
+                }
+            } catch (error) {
+                console.error("OTP Network Error:", error);
+                alert("Network error: Could not connect to the server to send OTP.");
+            }
+        }
+
+        // --- Verification Logic (Uses /api/register with OTP) ---
+        async function verifyOtp() {
+            const otpCode = document.getElementById('otpCode').value.trim();
+
+            if (!otpCode || !tempUser) {
+                alert("Please enter the OTP and ensure you have requested one.");
+                return;
+            }
+
+            try {
+                // Register user with OTP verification (backend verifies OTP)
+                const userToRegister = { 
+                    userName: tempUser.userName,
+                    password: tempUser.password,
+                    age: tempUser.age,
+                    phone: tempUser.phone,
+                    whatsapp: tempUser.whatsapp,
+                    guardianName: tempUser.guardianName,
+                    guardianRelation: tempUser.guardianRelation,
+                    guardianPhone: tempUser.guardianPhone,
+                    guardianWhatsApp: tempUser.guardianWhatsApp,
+                    guardianEmail: tempUser.guardianEmail,
+                    otp: otpCode
+                };
+                
+                const response = await fetch(`${BACKEND_URL}/api/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userToRegister)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Clear any cached data before new user registration
+                    localStorage.clear();
+                    
+                    // Finalize registration: Save user data received from the server
+                    localStorage.setItem("hm_user", JSON.stringify(data.user));
+                    console.log(`New user ${data.user.userName} registered successfully`);
+                    alert("Registration successful! Logging you in...");
+                    window.location.href = "dashboard.html";
+                } else {
+                    alert("Registration failed: " + (data.message || 'Invalid OTP or username already exists.'));
+                }
+
+            } catch (error) {
+                console.error("Registration Network Error:", error);
+                alert("Network error during registration. Is the Node.js server running?");
+            }
+        }
+
+        // --- Initialization ---
+        window.onload = function() {
+            // Check if user is already logged in
+            if (localStorage.getItem("hm_user")) {
+                window.location.href = "dashboard.html";
+            }
+            // Set default tab to login
+            switchTab('login'); 
+        };
+    </script>
+</body>
+</html>
